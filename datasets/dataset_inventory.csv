@@ -1,0 +1,9 @@
+path,label,width,height,mode,format
+cover/image-001.png,0,402,481,RGBA,PNG
+cover/image-002.png,0,245,244,RGBA,PNG
+cover/image-003.png,0,247,237,RGBA,PNG
+cover/image-004.png,0,261,247,RGBA,PNG
+stego/image001_stego.png,1,402,481,RGB,PNG
+stego/image002_stego.png,1,245,244,RGB,PNG
+stego/image003_stego.png,1,247,237,RGB,PNG
+stego/image004_stego.png,1,261,247,RGB,PNG

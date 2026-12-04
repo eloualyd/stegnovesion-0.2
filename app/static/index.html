@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoVision-AI | Spatial Steganalysis</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --cover: #22c55e;
+      --stego: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+    .container { width: 100%; max-width: 680px; }
+    header { margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 2.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .dropzone p { margin: 0.35rem 0; }
+    .hint { color: var(--muted); font-size: 0.85rem; }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    select, button {
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .preview-wrap {
+      margin-top: 1.25rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .preview-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .result-card { display: none; }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.cover { background: rgba(34, 197, 94, 0.18); color: var(--cover); }
+    .badge.stego { background: rgba(239, 68, 68, 0.18); color: var(--stego); }
+    .meter {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.9rem 0 1.1rem;
+    }
+    .meter-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat { background: #0f172a; padding: 0.75rem; border-radius: 8px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 600; margin-top: 0.2rem; }
+    .error { color: var(--stego); margin-top: 0.75rem; font-size: 0.9rem; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>StegoVision-AI</h1>
+      <p class="subtitle">Spatial-domain image steganalysis powered by a 30-kernel SRM CNN</p>
+    </header>
+
+    <div class="card">
+      <div id="dropzone" class="dropzone">
+        <p><strong>Drag & drop an image here</strong> or click to browse</p>
+        <p class="hint">Use lossless formats (PNG, BMP, TIFF) to preserve spatial LSB residuals</p>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </div>
+
+      <div id="previewWrap" class="preview-wrap">
+        <img id="previewImg" alt="Selected image preview" />
+        <div>
+          <div id="fileName" style="font-weight: 600;"></div>
+          <div id="fileMeta" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="hint">
+          Patch Aggregation:
+          <select id="aggSelect">
+            <option value="mean" selected>Mean (Distributed Payload)</option>
+            <option value="max">Max (Localized Payload)</option>
+          </select>
+        </label>
+        <button id="analyzeBtn" disabled>Analyze Image</button>
+      </div>
+      <div id="errorBox" class="error"></div>
+    </div>
+
+    <div id="resultCard" class="card result-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="verdictBadge" class="badge">COVER</span>
+        <span id="probText" style="font-weight:700; font-size:1.15rem;">0.0%</span>
+      </div>
+      <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+      <div class="grid">
+        <div class="stat"><div class="stat-label">Dimensions</div><div id="statDims" class="stat-val">-</div></div>
+        <div class="stat"><div class="stat-label">Patches Analyzed</div><div id="statPatches" class="stat-val">-</div></div>
+        <div class="stat"><div class="stat-label">Threshold</div><div id="statThresh" class="stat-val">-</div></div>
+        <div class="stat"><div class="stat-label">Aggregation</div><div id="statAgg" class="stat-val">-</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const aggSelect = document.getElementById("aggSelect");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const fileName = document.getElementById("fileName");
+    const fileMeta = document.getElementById("fileMeta");
+    const resultCard = document.getElementById("resultCard");
+    const errorBox = document.getElementById("errorBox");
+
+    let selectedFile = null;
+
+    function handleFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      errorBox.style.display = "none";
+      fileName.textContent = file.name;
+      fileMeta.textContent = `${(file.size / 1024).toFixed(1)} KB • ${file.type || "image"}`;
+      previewImg.src = URL.createObjectURL(file);
+      previewWrap.style.display = "flex";
+      analyzeBtn.disabled = false;
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing...";
+      errorBox.style.display = "none";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        const res = await fetch(`/predict?agg=${encodeURIComponent(aggSelect.value)}`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Prediction failed");
+
+        const pct = (data.stego_probability * 100).toFixed(2);
+        const badge = document.getElementById("verdictBadge");
+        const fill = document.getElementById("meterFill");
+
+        badge.textContent = data.is_stego ? "Stego Detected" : "Clean Cover";
+        badge.className = `badge ${data.is_stego ? "stego" : "cover"}`;
+        document.getElementById("probText").textContent = `${pct}% Stego Probability`;
+
+        fill.style.width = `${pct}%`;
+        fill.style.background = data.is_stego ? "var(--stego)" : "var(--cover)";
+
+        document.getElementById("statDims").textContent = `${data.width} × ${data.height}`;
+        document.getElementById("statPatches").textContent = data.patches_analyzed;
+        document.getElementById("statThresh").textContent = data.threshold;
+        document.getElementById("statAgg").textContent = data.aggregation.toUpperCase();
+
+        resultCard.style.display = "block";
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analyze Image";
+      }
+    });
+  </script>
+</body>
+</html>

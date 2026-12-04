@@ -1,0 +1,10 @@
+torch>=2.2
+torchvision>=0.17
+numpy>=1.26
+pandas>=2.1
+Pillow>=10.2
+scikit-learn>=1.4
+matplotlib>=3.8
+PyYAML>=6.0
+tqdm>=4.66
+pytest>=8.0

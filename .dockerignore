@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+datasets/
+*.zip
+archive/
+outputs/*
+!outputs/image_cnn_baseline/
+outputs/image_cnn_baseline/*
+!outputs/image_cnn_baseline/best_model.pt
+!outputs/image_cnn_baseline/metrics_test.json

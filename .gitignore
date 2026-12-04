@@ -1,0 +1,6 @@
+*.tar
+.venv/
+__pycache__/
+*.pyc
+data/
+wheels/

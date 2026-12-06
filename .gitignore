@@ -1,6 +1,12 @@
-*.tar
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 data/
-wheels/
+datasets/
+archive/
+*.zip
+outputs/cache/
+outputs/image_cnn_baseline/
+outputs/multiclass_cnn/
+whoami.py

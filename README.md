@@ -176,3 +176,4 @@ outputs/                 Generated checkpoints and reports (not committed)
 Cite the original dataset papers and embedding-method papers for every dataset
 used. Follow each dataset's license and terms of use.
 # stegnovesion
+# stegnovesion-0.2

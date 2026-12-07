@@ -177,3 +177,7 @@ Cite the original dataset papers and embedding-method papers for every dataset
 used. Follow each dataset's license and terms of use.
 # stegnovesion
 # stegnovesion-0.2
+## 9. docker image
+``cmd
+docker run -d --name stegovision-full -p 8000:8000 eloualyd/stegnovesion-0.2:v-0.2-full
+``

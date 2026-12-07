@@ -24,7 +24,7 @@ Recommended: Linux, Python 3.10 or 3.11, 16 GB RAM. CPU is sufficient for a
 small pilot; a CUDA-capable NVIDIA GPU is useful for larger experiments.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/eloualyd/stegnovesion-0.2.git
 cd StegoVision-AI
 
 python3 -m venv .venv
